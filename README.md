@@ -1,5 +1,9 @@
 # Orbit — AI Agent Control Center
 
+## Document retrieval experiment
+
+[Open the evaluated implementation](https://github.com/saicharanteja-vulli/orbit-agent-control-center/tree/feat/evaluated-document-research) or [inspect the recorded results](https://github.com/saicharanteja-vulli/orbit-agent-control-center/blob/feat/evaluated-document-research/evaluation/results/README.md). On the 30-question test split, Qwen3 1.7B passed 20 automatic checks with BM25, 22 with dense search and 26 with hybrid search. The same three methods scored 23, 22 and 22 with Qwen3 4B. These checks measure expected facts or abstention on fictional documents. For example, the smaller model declined an answerable leave-policy question even though retrieval found its source.
+
 Research → sourced report → your approval → delivery.
 
 Orbit is a student-built AI agent workspace with local Ollama execution, web research tools, per-user task history, and approval-gated file creation and webhook delivery. Built with AI-assisted development and verified with automated tests and live workflow checks.
