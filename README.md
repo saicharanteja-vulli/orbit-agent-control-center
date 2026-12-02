@@ -213,3 +213,7 @@ See [deploy/DEPLOYMENT.md](deploy/DEPLOYMENT.md) for the current single-server d
 ### Private data directory
 
 Set `CONTROL_DB` inside a dedicated Orbit data directory, never directly inside a shared project folder or home directory. Orbit restricts that directory to owner-only access (0700), and its database and SQLite sidecars to 0600. Existing storage is hardened on connection; restored backups are hardened before use. This protects local file access but does not encrypt credentials at rest.
+
+## Reviewed code workflow
+
+The optional [code-workflow CLI](docs/CODE_WORKFLOW.md) connects bounded Python source retrieval and patch proposals to Proof verification, Relay approval, and GitHub draft PR publication. It has 30 coordinator tests with controlled service responses; the live multi-service path and model issue-resolution quality are not yet verified. No source is executed on the host. Read the setup and limits before running.

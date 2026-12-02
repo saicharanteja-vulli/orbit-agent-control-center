@@ -1,0 +1,40 @@
+name: Code workflow integration
+on:
+  push:
+    branches: [feat/reviewed-code-workflow]
+  pull_request:
+    paths: ['code_workflow/**', 'integration-tests/**', '.github/workflows/code-integration.yml']
+permissions:
+  contents: read
+jobs:
+  live-services:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: actions/checkout@v4
+        with:
+          repository: saicharanteja-vulli/proof-verifier
+          ref: 627a04c41bf82d454bc3014b07408b86984585bc
+          path: dependencies/proof
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: saicharanteja-vulli/relay-agent-gateway
+          ref: b06bfce5ca84a96839ea1a3a5cebd094747d7c66
+          path: dependencies/relay
+          persist-credentials: false
+      - run: pip install -r dependencies/relay/requirements.txt
+      - run: docker build -t proof-fastapi-runner:1 dependencies/proof/runner
+      - name: Real Proof and Relay integration
+        run: python integration-tests/live_services.py
+        env:
+          PROOF_CHECKOUT: dependencies/proof
+          RELAY_CHECKOUT: dependencies/relay
+      - uses: actions/upload-artifact@v4
+        with:
+          name: code-workflow-live-integration
+          path: live-integration-result.json

@@ -1,0 +1,16 @@
+{
+  "files": ["app.py"],
+  "issue": "The discount endpoint subtracts percent as an amount. Calculate price * (100 - percent) / 100, preserving the health endpoint.",
+  "entrypoint": "app:app",
+  "target": {
+    "repository": "YOUR_OWNER/YOUR_REPOSITORY",
+    "base_ref": "main",
+    "base_sha": "REPLACE_WITH_ACTUAL_40_CHARACTER_COMMIT_SHA"
+  },
+  "checks": [
+    {"name": "percentage discount", "path": "/discount?price=200&percent=10", "expected_status": 200, "expected_json": {"total": 180.0}},
+    {"name": "zero discount", "path": "/discount?price=200&percent=0", "expected_status": 200, "expected_json": {"total": 200.0}},
+    {"name": "health unchanged", "path": "/health", "expected_status": 200, "expected_json": {"ok": true}},
+    {"name": "invalid price", "path": "/discount?price=bad&percent=10", "expected_status": 422}
+  ]
+}
