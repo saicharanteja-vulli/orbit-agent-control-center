@@ -114,6 +114,8 @@ class WorkflowTests(unittest.TestCase):
         writes = [c for c in self.services.calls if c[0] == 'github' and c[1] == 'POST']
         self.assertEqual(len(writes), 4)
         self.assertTrue(writes[-1][3]['draft'])
+        self.assertEqual(writes[-1][3]['body'], run['approval_packet']['pr_body'])
+        self.assertEqual(writes[-1][3]['title'], run['approval_packet']['pr_title'])
         self.assertEqual(writes[0][3]['tree'][0]['mode'], '100755')
         self.assertNotIn('merge', ' '.join(c[2] for c in writes))
         with self.assertRaises(ValueError):

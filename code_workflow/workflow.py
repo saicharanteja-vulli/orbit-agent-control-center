@@ -145,8 +145,14 @@ class Workflow:
         run = self.store.get(rid)
         if run['state'] != 'verified':
             raise ValueError('Only verified changes can request publication approval')
+        pr_body = (run['issue'] + '\n\n' + run['proposal']['rationale'] + '\n\n'
+                   'Proof input SHA-256: ' + run['proof_digest'] + '\nCandidate snapshot SHA-256: ' + digest(run['candidate']) + '\n\n'
+                   'All supplied candidate HTTP contracts passed and at least one baseline failure improved. '
+                   'This does not establish complete correctness. Human review required; no merge or deployment.\n\n'
+                   'Workflow: ' + rid)
         packet = {'workflow': rid, 'action': 'create_draft_pull_request', 'target': run['target'],
                   'head_ref': 'orbit-code/' + rid, 'issue': run['issue'], 'patch': run['patch'],
+                  'pr_title': 'Proposed fix: ' + run['issue'][:100], 'pr_body': pr_body,
                   'candidate_digest': digest(run['candidate']), 'verification': run['verification'],
                   'changes': run['proposal']['changes'], 'expires_at': int(time.time()) + 3600,
                   'notice': 'Approving this JSON artifact authorizes the coordinator to publish this exact patch as a draft PR. No merge or deployment. Tests cover only the supplied contracts.'}
@@ -223,12 +229,8 @@ class Workflow:
             branch = run['approval_packet']['head_ref']
             self.services.request('github', 'POST', prefix + '/git/refs', {'ref': 'refs/heads/' + branch, 'sha': created['sha']})
             self.store.move(rid, 'publishing', 'publishing', {'published_branch': branch}, 'New branch created; never updates an existing branch')
-            body = (run['issue'] + '\n\n' + run['proposal']['rationale'] + '\n\n'
-                    'Proof input SHA-256: ' + run['proof_digest'] + '\nCandidate snapshot SHA-256: ' + digest(run['candidate']) + '\n\n'
-                    'All supplied candidate HTTP contracts passed and at least one baseline failure improved. '
-                    'This does not establish complete correctness. Human review required; no merge or deployment.\n\n'
-                    'Workflow: ' + rid + '\nRelay approval: ' + run['relay_id'])
-            pr = self.services.request('github', 'POST', prefix + '/pulls', {'title': 'Proposed fix: ' + run['issue'][:100], 'head': branch, 'base': target['base_ref'], 'body': body, 'draft': True})
+            packet = run['approval_packet']
+            pr = self.services.request('github', 'POST', prefix + '/pulls', {'title': packet['pr_title'], 'head': branch, 'base': target['base_ref'], 'body': packet['pr_body'], 'draft': True})
             self.store.move(rid, 'publishing', 'published', {'pull_request': pr['html_url']}, 'Draft PR created')
         except Exception:
             self.store.move(rid, 'publishing', 'publish_unknown', note='Some GitHub writes may have succeeded. Inspect recorded IDs; do not replay publication')
