@@ -1,8 +1,14 @@
 # Reviewed code changes with Orbit, Proof and Relay
 
-This optional Python CLI connects repository context, a local model proposal, Proof HTTP verification, Relay review and GitHub draft publication. It does not modify Orbit's existing web application or require merging the separate document-research branch.
+This optional Python CLI and local review dashboard connect repository context, a local model proposal, Proof HTTP verification, Relay review and GitHub draft publication. It does not modify Orbit's existing web application or require merging the separate document-research branch.
 
-Status: implementation with automated coordinator tests. The real Ollama → Docker/Proof → Relay → GitHub sequence has **not** been verified in this development environment. Ollama, Proof and Relay were unreachable and Docker socket access was denied. No model-quality or issue-resolution benchmark result is claimed.
+Status: coordinator tests and real Proof/Docker/Relay integration passed in [GitHub CI](https://github.com/saicharanteja-vulli/orbit-agent-control-center/actions/runs/46813810635). The integration uses an explicitly imported synthetic patch and a test-only owner decision. It verifies actual container checks, approval gating, exact artifact bytes and restart persistence. It does not call a live model or publish to GitHub. No model-quality or real-issue benchmark result is claimed.
+
+## Local review dashboard
+
+Run `python3 -m code_workflow serve` and open http://127.0.0.1:8130. Select Python source files, enter the pinned target commit and independent HTTP checks, then create a run. The desk displays retrieved context, candidate diff, verification evidence, approval packet and saved history. Execution requires explicit consent; publication requires the matching approved Relay artifact.
+
+This is a separate, single-owner loopback desk, not a multi-user deployment or a page inside Orbit's existing web app. Credentials remain in the server environment. Host/origin checks, a per-process request token, bounded JSON bodies and a restrictive content security policy protect its HTTP boundary. Keep the server running while using the desk.
 
 ## Responsibilities
 
@@ -79,7 +85,7 @@ SQLite transitions serialize concurrent commands. Events preserve intermediate r
 ## Testing and honest scope
 
 ```sh
-python3 -m unittest discover -s tests -p test_code_workflow.py -v
+python3 -m unittest discover -s tests -p 'test_code*.py' -v
 ```
 
 Tests cover the fake-service success path plus stale hashes, source restrictions, syntax failure, duplicate edits, no-op candidates, retrieval, execution consent, failed checks, missing improvement, approval changes/expiry, remote drift, repeat publication, ambiguous responses and restart persistence. Fakes use the inspected Proof and Relay API contracts. They do not prove those services integrate live or that the model fixes issues.
@@ -92,7 +98,7 @@ Current boundaries:
 - AST top-level symbols and import inventory, not a resolved cross-file call graph. Retrieval is BM25, not learned semantic search.
 - One proposal attempt, not autonomous iterative repair. No model has credentials or command-execution tools.
 - Proof checks HTTP contracts in its existing restricted runner. No arbitrary pytest scripts, custom installations or hostile multi-tenant repository support.
-- No browser dashboard integration yet; the CLI is the working entrypoint.
+- A standalone local review dashboard and CLI are available; the existing Orbit web navigation is unchanged.
 - No independent semantic review, real-issue holdout results, pricing measurements or sustained load results yet.
 
 ## Evaluation protocol before a portfolio performance claim

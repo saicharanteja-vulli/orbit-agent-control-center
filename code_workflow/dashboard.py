@@ -1,6 +1,5 @@
 """Loopback-only single-owner review desk. Credentials stay in server environment."""
 import json
-import mimetypes
 from pathlib import Path
 import re
 import secrets
