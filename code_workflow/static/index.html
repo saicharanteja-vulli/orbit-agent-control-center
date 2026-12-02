@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orbit · Code review desk</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><a class="brand" href="/">◉ ORBIT <span>Code review desk</span></a><span class="local">LOCAL WORKSPACE · BETA</span></header>
+<main>
+<section class="intro"><p class="eyebrow">BUILD WITH EVIDENCE</p><h1>A proposed fix.<br>A clear path to review.</h1><p>Inspect the source, verify the change, and approve exactly what gets published.</p></section>
+<div class="workspace"><aside><div class="section-head"><h2>Your runs</h2><button id="refresh" class="quiet">Refresh</button></div><div id="runs" aria-live="polite"></div><button id="new" class="primary">+ New code change</button><p class="hint">Only the latest 100 runs are shown. Your work stays in this local workspace.</p></aside>
+<section class="desk">
+<div id="message" role="status" aria-live="polite"></div>
+<form id="create"><h2>Start with a small, specific issue</h2><label>Issue or expected behavior<textarea id="issue" minlength="10" maxlength="2000" required placeholder="What is broken, and what should happen instead?"></textarea></label>
+<div class="fields"><label>GitHub repository<input id="repository" required placeholder="owner/repository" autocomplete="off"></label><label>Base branch<input id="base-ref" value="main" required></label></div>
+<label>Exact base commit SHA<input id="base-sha" required pattern="[a-f0-9]{40}" placeholder="40-character commit SHA"></label>
+<div class="fields"><label>Entrypoint<input id="entrypoint" value="app:app" required></label><label>Source files<input id="files" type="file" multiple accept=".py"></label></div>
+<p class="hint">Select flat Python files, or <label class="inline">choose a project folder<input id="folder" type="file" webkitdirectory multiple></label>. Folder import includes only Python source; hidden, runtime and data directories are excluded. Review the list before saving.</p><pre id="file-list">No source selected.</pre>
+<label>Independent HTTP checks<textarea id="checks" class="code" spellcheck="false" required>[{"name":"health unchanged","path":"/health","expected_status":200,"expected_json":{"ok":true}}]</textarea></label><p class="hint">Include a check that fails before the fix and passes afterward, plus regression checks. The model cannot rewrite this suite.</p>
+<button class="primary" type="submit">Create reviewed snapshot</button></form>
+<article id="detail" hidden><div class="section-head"><span id="state" class="badge"></span><span id="run-id" class="hint"></span></div><h2 id="run-issue"></h2><p id="next-step"></p>
+<div class="actions"><label id="model-label">Installed Ollama model<input id="model" value="qwen3:1.7b"></label><button id="generate" class="primary">Generate patch</button><button id="poll" class="primary">Refresh verification</button><button id="approve" class="primary">Request Relay approval</button><a id="relay" href="http://127.0.0.1:8080" target="_blank" rel="noopener noreferrer">Open Relay ↗</a><button id="publish" class="primary">Publish approved draft PR</button><button id="resume-relay" class="quiet">Recover Relay submission</button></div>
+<details open><summary>Proposed patch</summary><pre id="patch">No patch yet.</pre></details><details><summary>Retrieved code and symbols</summary><pre id="evidence"></pre></details><details><summary>Exact baseline and candidate source</summary><pre id="sources"></pre></details><details open><summary>Verification checks and results</summary><pre id="verification"></pre></details>
+<div id="execution"><label class="consent"><input type="checkbox" id="reviewed">I reviewed the source and HTTP checks and consent to executing them in Proof’s restricted Docker runner.</label><button id="verify" class="primary" disabled>Run reviewed checks</button><p class="hint" id="digest"></p></div>
+<details><summary>Approval packet</summary><pre id="packet"></pre></details><details><summary>Run history</summary><ol id="history"></ol></details><p id="result"></p>
+</article>
+</section></div>
+<footer>Python source only · Human approval before publication · Passing checks cover the supplied contracts, not complete correctness. No automatic merge or deployment.</footer>
+</main><script src="/app.js" defer></script></body></html>

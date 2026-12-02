@@ -19,6 +19,7 @@ def main():
     parser = argparse.ArgumentParser(description='Orbit reviewed code workflow. Source never executes on the host.')
     parser.add_argument('--state-dir', default='.code-workflow', help='Dedicated private directory, not a shared project directory')
     sub = parser.add_subparsers(dest='command', required=True)
+    sub.add_parser('serve', help='Open the local code-review dashboard on port 8130')
     init = sub.add_parser('init', help='Read an explicit source manifest and seal a run')
     init.add_argument('--root', required=True)
     init.add_argument('--spec', required=True, help='JSON: files, issue, checks, target, entrypoint')
@@ -35,6 +36,10 @@ def main():
         if command == 'reconcile-proof':
             p.add_argument('--proof-id', required=True)
     args = parser.parse_args()
+    if args.command == 'serve':
+        from .dashboard import serve
+        serve(args.state_dir)
+        return
     store = Store(args.state_dir)
     flow = Workflow(store, Services())
     try:
