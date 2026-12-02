@@ -2,6 +2,8 @@
 
 ## Document retrieval experiment
 
+The document-Q&A implementation is on the separate `feat/evaluated-document-research` branch and [open pull request #1](https://github.com/saicharanteja-vulli/orbit-agent-control-center/pull/1); it is not included in a default-branch checkout. Recorded results below are historical experiment evidence, not a fresh test run.
+
 [Open the evaluated implementation](https://github.com/saicharanteja-vulli/orbit-agent-control-center/tree/feat/evaluated-document-research) or [inspect the recorded results](https://github.com/saicharanteja-vulli/orbit-agent-control-center/blob/feat/evaluated-document-research/evaluation/results/README.md). On the 30-question test split, Qwen3 1.7B passed 20 automatic checks with BM25, 22 with dense search and 26 with hybrid search. The same three methods scored 23, 22 and 22 with Qwen3 4B. These checks measure expected facts or abstention on fictional documents. For example, the smaller model declined an answerable leave-policy question even though retrieval found its source.
 
 Research → sourced report → your approval → delivery.
@@ -80,7 +82,7 @@ The agent loop checkpoints messages and tool actions in SQLite, allows at most e
 
 ## Local deployment limits
 
-This is a single-user, loopback-only application, not a public multi-tenant service. Host and mutation-Origin checks are not a substitute for authentication on a shared/public deployment. Do not bind it to 0.0.0.0 without authentication, authorization, TLS, and deployment hardening.
+Local mode accepts loopback hosts and uses authenticated, owner-scoped accounts. The separate production mode requires the HTTPS reverse proxy, private service networking, and preflight checks in [deploy/DEPLOYMENT.md](deploy/DEPLOYMENT.md). A deployment package is not evidence of a currently available hosted service.
 
 Queue pause and agent disable affect future claims, not already-running work. The model has bounded generation and execution limits. Small local models can choose incorrect tools or generate inaccurate content; all actual tool outcomes remain visible in the audit history.
 
@@ -142,7 +144,7 @@ Use a local provider to preserve the local-only data flow. No model or search AP
 
 ## API
 
-Interactive API documentation: **http://127.0.0.1:8000/docs**.
+Interactive Swagger, ReDoc, and OpenAPI endpoints are disabled in the current application (`backend/app.py`). The endpoint overview below is a reference; authenticated requests must follow the session and mutation-header requirements implemented by the backend.
 
 - `POST /api/runs`: submit task with `task`, `agent`, `mode`, `model`, `approval_required`.
 - `GET /api/runs` and `GET /api/runs/{id}`: history and details.
@@ -155,7 +157,7 @@ Interactive API documentation: **http://127.0.0.1:8000/docs**.
 
 ## Next engineering steps
 
-User accounts and authorization, PostgreSQL migration, streaming partial output, richer usage analytics, scheduled jobs, and multi-worker execution are separate extensions. They are not represented as implemented features.
+User accounts and owner-scoped authorization are implemented; see Authentication and authorization below. PostgreSQL migration, streaming partial model output, richer usage analytics, scheduled jobs, and multi-worker execution remain separate extensions.
 
 ## Verified build
 
@@ -194,7 +196,7 @@ Validation: 48 automated tests pass, including full approval-to-download equalit
 
 ## Authentication and authorization
 
-On first launch, create an administrator account in the browser (username 3–60 letters/digits/underscore/dot/hyphen; password 12–128 characters). That account receives all existing unowned local runs. Setup closes permanently once an account exists. There are no default credentials or public signup. Use Account settings to add accounts, change roles, or disable access.
+In local mode, on first launch, create an administrator account in the browser (username 3–60 letters/digits/underscore/dot/hyphen; password 12–128 characters). That account receives all existing unowned local runs. Setup closes permanently once an account exists. There are no default credentials. Local mode uses administrator-managed accounts. Production mode has optional member signup; initialize its administrator from the server console and complete the deployment preflight before enabling signup. Use Account settings to add accounts, change roles, or disable access.
 
 - **Admin:** manages accounts, shared queue/agent configuration, and the shared webhook; only accesses and approves their own tasks.
 - **Member:** creates and manages their own tasks, files, report exports and approvals. Shared webhook use is restricted to administrators.
